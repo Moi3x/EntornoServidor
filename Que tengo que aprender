@@ -1,5 +1,168 @@
+
+
+TUTORIAL :
+1. CREAMOS UNA CLASE CON SUS ATRIBUTOS , JsonSerialize
+2. LUEGO LA CLASE X.PHP EN EN ESTE CASO USER.PHP INTERFAZ AÑADIR , MODIFICAR O BORRAR .
+    EJEMPLOS (esta usando el  ejemplo peliculas
+
+    1-Public function addcontent(Content $content):void{
+
+        // dato primero se inicializa el arry en el constryctor vacio
+
+        if(!$this->searchContent($content)){
+              $this->usedContent[]=$content;
+        }
+    }
+
+     2-public function deleteContent (Content $content):bool{
+
+             $resultado = $this->searchContent($content);
+             if($resultado !== false){
+                 unset($this->usedContent[$resultado]);
+                 // Opcional: reindexar el array si es numérico
+                 // $this->usedContent = array_values($this->usedContent);
+                 return true;
+             }
+             return false;
+       }
+    3-Public function searchContent (Content $content):int|false{
+      for($i=0;$i<count($this->usedContent);$i++){
+            if($media->getUuid()===$content->getUuid()){
+                   return $i;
+            }
+      }
+    return false;
+    }
+}
+3-public function editContent (Content $newContent):bool{
+       $resultado = $this->searchContent($newContent);
+
+       if($resultado !== false){
+           $this->usedContent[$resultado] = $newContent;
+           return true;
+       }
+       return false;
+  }
+2.Crear un enum MovieClassification de ejemplo
+
+enum MovieClassification
+{
+    case G;
+    case PG;
+    case PG_13;
+    case R;
+    case NC_17;
+
+    public static function cases(): array
+        {
+            $casos = [];
+            $casos[] = self::G->name;
+            $casos[] = self::PG->name;
+            $casos[] = self::PG_13->name;
+            $casos[] = self::R->name;
+            $casos[] = self::NC_17->name;
+
+            return $casos;
+        }
+
+    public static function toString(string $nombre):MovieClassification{
+
+         return match(strtoupper($nombre)){
+                "G"=> self::G,
+                "PG"=> self::PG,
+                "PG_13"=> self::PG_13,
+                "R"=> self::R,
+                "NC_17"=>self::NC_17,
+                default=>self::NC_17
+            }
+    }
+( lo probrmos en la routa php con $router= ->get(prueba,function(){
+            var_dump(\ruta nuestra del archivo\MovieClassificarion::cases());
+});
+3. Volvemos a la clase pelicula.php o user.php que genere un uuid unico
+public function __construct()
+{
+    parent::__construct(Uuid::uuid4());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 1. crear vuestro backend y frontend del back template
 2. vista para dar de alta (pelicula) usuario
 3.Gestionar los ficheros que me llegan por formulario ud3. gestion de ficheros $_files
 4. aprender tailwind
 5. aprender hacer vistas de añadir ver borrar
+
+
+
+index.php	Recibe las peticiones y define las rutas.
+UserController.php	Controla las acciones de los usuarios.
+User.php	Representa al usuario y contiene sus validaciones.
+UserModel.php	Consulta y modifica los usuarios en la base de datos.
+Y también tenemos las vistas, que son los formularios y las páginas que ve el usuario.
+2. ¿Qué hace get()?
+Registra una ruta que responde a una petición GET, normalmente cuando escribes una dirección en el navegador.
+$router->get('/register', [UserController::class, 'create']);
+Significa:
+«Cuando alguien visite /register mediante GET, ejecuta el método create() de UserController».
+
+3. ¿Qué hace post()?
+$router->post('/user', [UserController::class, 'store']);
+Significa:
+«Cuando alguien envíe un formulario mediante POST a /user, ejecuta store()».
+
+Has dicho que get() recoge la IP. Aquí hay una pequeña confusión: GET no recoge la IP, sino que registra una ruta que responde a peticiones GET.
+
+Por ejemplo:
+$router->get('/prueba', function() {
+    return "Hola";
+});
+
+
+Cuando visitas /prueba, el navegador realiza una petición GET y se ejecuta esa función.
+
+POST funciona de otra manera:+
+El controlador no necesariamente te lleva a otra página.
+
+Puede hacer diferentes cosas:
+- Mostrar una vista.
+- Recoger datos de un formulario.
+- Validar información.
+- Llamar al modelo.
+- Actualizar o borrar registros.
+
+1. Formulario
+
+El usuario introduce nombre, email y contraseña.
+
+2. Ruta POST /user
+
+La petición llega al servidor.
+
+3. UserController::store()
+
+Recoge y valida los datos.
+
+4. User
+
+Representa al usuario como un objeto.
+
+5. UserModel
+
+Se encarga de guardar los datos.

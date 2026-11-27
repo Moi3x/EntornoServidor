@@ -28,11 +28,22 @@ $router->filter('auth', function(){
 // API REST USANDO HTML
 // Rutas de usuario
 //falta
-$router ->get('/user/create',[UserController::class,'create'],['before' => 'auth']);
+
+
+// $router registra las rutas , get ver , post guardar , [UserController::class, 'create'] cuando  visite register ejecuta este metodo.
+// cuando alguien envie un formulario mediante post a /user ejecuta store()$router->post('/user', [UserController::class, 'store']);
+// cuando tu envias el formulario , lo que haces es hacer una peticion post a user y ejecutar el store
+$router ->get('/user/create',[UserController::class,'create']);
 $router ->get('/register',[UserController::class,'create']);
-$router ->get('/user/{id}/edit',[UserController::class,'edit'],['before' => 'auth']);
-$router ->get('/user',[UserController::class,'index'],['before' => 'auth']);
-$router ->get('/user/{id}',[UserController::class,'show'],['before' => 'auth']);
+
+$router ->get('/prueba',function (){
+    return "Estoy dentro de mi primera ruta";
+});
+
+
+$router ->get('/user/{id}/edit',[UserController::class,'edit']);
+$router ->get('/user',[UserController::class,'index']);
+$router ->get('/user/{id}',[UserController::class,'show']);
 $router->post('/user',[UserController::class,'store']);
 $router ->put('/user/{id}',[UserController::class,'update'],['before' => 'auth']);
 $router ->delete('/user/{id}',[UserController::class,'destroy'],['before' => 'auth']);

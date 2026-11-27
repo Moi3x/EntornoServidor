@@ -7,6 +7,30 @@ use Ciclost\Proyecto1\Interfaces\ControllerInterface;
 use Ciclost\Proyecto1\Models\UserModel;
 use Respect\Validation\Exceptions\NestedValidationException;
 use Respect\Validation\Validator as v;
+/*
+ * 1. ¿Qué es UserModel?
+Recuerda que tenemos tres responsabilidades:
+
+User.php	-> Representar al usuario y trabajar con sus datos.
+UserController.php	-> Coordinar las acciones del usuario.
+UserModel.php	-> Comunicarse con la base de datos.
+
+El recorrido que ya conocemos es:
+
+Formulario -> Recibe los datos del usuario.
+
+UserController -> Controla el proceso.
+
+User -> Valida y construye el objeto.
+
+UserModel -> Guarda los datos en la base de datos.
+
+Base de datos -> Almacena el usuario.
+ *
+ *
+ *
+ */
+
 
 class UserController implements ControllerInterface
 {
@@ -48,7 +72,7 @@ class UserController implements ControllerInterface
         //  var_dump($_POST);
         //validar los datos que me han llegado
         $validation = User::validateUserCreation($_POST);
-
+        // SI LOS DATOS SON CRRECTOS CREAMOS EL USUARIO
         if ($validation === true) {
             $usuario = User::createFromArray($_POST);
 
@@ -130,14 +154,18 @@ class UserController implements ControllerInterface
             // y luego validarlos con las clases que tengo
             // el formulario
             //luego cuando salga el usaurio en algun lado d ela pantalla sera el usuario que ha iniciado sesion con <?=$_SESSION['user]->getName()y algo mas
-            include_once "app/Views/frontend/login.html ";
+            include_once "app/Views/frontend/login.html";
 
 
             // Recoge los datos que me ha enviado el formulario
         }
 
         public function signin(){
-            session_start();
+                if (!isset($_POST['email'], $_POST['password'])) {
+                    $_SESSION['error'] = 'Debes indicar email y contraseña.';
+                    header('Location: /login');
+                    exit;
+                }
             // recoge los datos que me ha enviado el formulario
 
             //validacion
@@ -145,8 +173,7 @@ class UserController implements ControllerInterface
 
             if ($usuario) {
                 if (password_verify($_POST['password'], $usuario->getPassword())) {
-                    // La contraseña ha sido verificada
-                    session_start();
+                    // La contraseña ha sido verificad
                     $_SESSION['user'] = $usuario;
                     header('Location: /user');
                 } else {
@@ -157,12 +184,6 @@ class UserController implements ControllerInterface
             } else {
                 return "No se ha podido registrar el usuario";
             }
-            if(session_status()!== PHP_SESSION_ACTIVE){
-                session_start();
-            }
-            $_SESSION['user']=$usuario;
-
-            header("Location: /perfil");
             exit;
             //guardara en la sesion los datos necesarios de la sesion
 

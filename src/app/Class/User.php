@@ -123,13 +123,34 @@ class User implements \JsonSerializable
             'birthdate'=>$this->birthdate->format("Y-m-d"),
         ];
     }
-
+    // array $userData recibe un array con los datos del usuario , -
+    //> luego : User devuelve un objeto tipo User
+    // Explicacion del $userData -> del formulario nos envia estos datos :
+    /*
+     *
+     *  $userData = [
+            'name' => 'Carlos',
+            'email' => 'carlos@email.com',
+            'password' => '12345',
+            'address' => 'Calle Mayor',
+            'phone' => '612345678'
+        ];
+     * El méttodo recibe ese array y utiliza sus datos para rellenar un objeto User
+     * Ejemplo :
+     *  $usuario->setName($userData['name']);
+        $usuario->setEmail($userData['email']);
+     *
+     *
+     */
     public static function createFromArray(array $userData): User
     {
-
+        // Nos llega una  variable con los datos del usuario
+        // creamos un  onbjeto usuario
         $usuario = new User();
+        // validamos que el el objeto user data json  tenga id si lo tiene pasa
         if (isset($userData['id'])) {
             //SI EL USUARIO SE ESTA LEYENDO DE LA BD
+            // SI PASA ENTONCES LE AÑADIMOS LOS ATRIBUTOS
             $usuario->setId($userData['id']);
             $usuario->setPassword($userData['password']);
         } else {
@@ -147,10 +168,12 @@ class User implements \JsonSerializable
         $usuario->setAddress($userData['address'] ?? '');
         $usuario->setPhone($userData['phone'] ?? '');
         if (isset($userData['birthdate'])) {
-            $usuario->setBirthdate(\DateTime::createFromFormat('Y-d-m', $userData['birthdate']));
+            $usuario->setBirthdate(
+                \DateTime::createFromFormat('Y-m-d', $userData['birthdate'])
+            );
 
         } else {
-            $usuario->setBirthdate(\DateTime::createFromFormat('Y-d-m', '1998-01-01'));
+            $usuario->setBirthdate(\DateTime::createFromFormat('Y-m-d', '1998-01-01'));
 
         }
         return $usuario;
@@ -165,16 +188,28 @@ class User implements \JsonSerializable
         }
         return $usuarios;
     }
+// la clase que valida funciona asi :
+/*
+ * Mandatory es campo obligatorio = si esta en false no es obligatorio si es true si
+ * Ahora : array|true -> el array hace referencia a que si devuelve un array es porque entro en el catch
+ * que creo un array con posibles errores.
+ * Si es true es que ha pasado la validacion: es que no  da errores y no ha devuelto un array
+ * Basicamente v:: es nombre alias de validator que le entra  el campo name y que tiene que ser string date email o image
+
+*/
 
     public static function validateUserCreation(array $userData): array|true
     {
 
         try {
+
             v::key('name', v::stringType())->
-            key('address', v::stringType(), false)->key('phone', v::phone()->length(9), false)->
+            key('address', v::stringType(), false)->
+            key('phone', v::phone()->length(9), false)->
             key('birthdate', v::date('Y-m-d'), false)->
             key('password', v::stringType()->length(2, 25))->
-            key('email', v::email())->assert($userData);
+            key('email', v::email())->
+                key('photo',v::image(),false)->assert($userData);
         } catch (NestedValidationException $e) {
             $errores = $e->getMessages();
             return $errores;
